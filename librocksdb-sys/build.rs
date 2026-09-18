@@ -571,6 +571,7 @@ mod vendor {
         // same `librocksdb.a`; the linker resolves the new symbols out of
         // the extension's `.o` and everything else out of the submodule's.
         cfg.file("c-api-extensions/c_api_extensions.cc");
+        cfg.file("c-api-extensions/restate.cc");
         cfg.compile("librocksdb.a");
 
         if !crc_sources.is_empty() {
@@ -2135,6 +2136,7 @@ mod extensions {
         }
 
         cfg.file("c-api-extensions/c_api_extensions.cc");
+        cfg.file("c-api-extensions/restate.cc");
         cfg.compile("rust_rocksdb_c_api_extensions");
     }
 
