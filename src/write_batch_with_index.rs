@@ -544,13 +544,21 @@ impl WriteBatchWithIndex {
         }
     }
 
-    /// Removes entries in the range `[from, to)`.
+    /// Unsupported range deletion for an indexed write batch.
     ///
-    /// Range deletes are recorded in the batch but they are not indexed. Reads
-    /// and iterators that go through the batch, such as
-    /// [`get_from_batch`](Self::get_from_batch) and
-    /// [`iterator_with_base`](Self::iterator_with_base), do not see them. They
-    /// only take effect once the batch is written to the database.
+    /// # Warning
+    ///
+    /// **This method is a no-op with the bundled RocksDB 11.14.0.** The native
+    /// `WriteBatchWithIndex::DeleteRange` returns `NotSupported`, but the C API
+    /// discards that status. No deletion is recorded or applied, even after
+    /// writing the batch to the database, and no error is reported to the caller.
+    ///
+    /// For supported range deletion, use an ordinary
+    /// [`WriteBatch::delete_range`](crate::WriteBatch::delete_range).
+    #[deprecated(
+        note = "silently does nothing: RocksDB's WriteBatchWithIndex does not support \
+                DeleteRange and the C API drops the error; use WriteBatch::delete_range"
+    )]
     pub fn delete_range<K: AsRef<[u8]>>(&mut self, from: K, to: K) {
         let (start_key, end_key) = (from.as_ref(), to.as_ref());
 
@@ -565,10 +573,19 @@ impl WriteBatchWithIndex {
         }
     }
 
-    /// Removes entries in the range `[from, to)` of one column family.
+    /// Unsupported range deletion for one column family in an indexed write batch.
     ///
-    /// See [`delete_range`](Self::delete_range) for why these are invisible to
-    /// reads through the batch.
+    /// # Warning
+    ///
+    /// **This method is a no-op with the bundled RocksDB 11.14.0.** It neither
+    /// records nor applies a deletion and reports no error. See
+    /// [`delete_range`](Self::delete_range) for the underlying C API limitation.
+    /// For supported range deletion, use an ordinary
+    /// [`WriteBatch::delete_range_cf`](crate::WriteBatch::delete_range_cf).
+    #[deprecated(
+        note = "silently does nothing: RocksDB's WriteBatchWithIndex does not support \
+                DeleteRange and the C API drops the error; use WriteBatch::delete_range_cf"
+    )]
     pub fn delete_range_cf<K: AsRef<[u8]>>(&mut self, cf: &impl AsColumnFamilyRef, from: K, to: K) {
         let (start_key, end_key) = (from.as_ref(), to.as_ref());
 
