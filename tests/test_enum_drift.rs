@@ -34,7 +34,7 @@ use rust_rocksdb::event_listener::{
 };
 use rust_rocksdb::perf::PerfStatsLevel;
 use rust_rocksdb::statistics::StatsLevel;
-use rust_rocksdb::{BlockBasedIndexMode, EnvPriority, FileType, ReadIndex};
+use rust_rocksdb::{BlockBasedIndexMode, EnvPriority, FileType, ReadIndex, WriteBufferFlushPolicy};
 
 /// One entry of a C++ enum, with its computed value.
 #[derive(Debug, PartialEq, Eq)]
@@ -301,6 +301,34 @@ fn read_index_matches_the_cpp_header() {
     assert_value(&cpp, "kBuiltin", ReadIndex::Builtin as i64);
     assert_value(&cpp, "kPreferCustom", ReadIndex::PreferCustom as i64);
     assert_eq!(cpp.len(), 3, "ReadIndex gained a value: {cpp:?}");
+}
+
+#[test]
+fn write_buffer_flush_policy_matches_the_cpp_header() {
+    let Some(header) = read_header("include/rocksdb/write_buffer_manager.h") else {
+        return;
+    };
+    let cpp = parse_cpp_enum(&header, "enum class WriteBufferFlushPolicy");
+
+    // The discriminants come from c.h, but rocksdb_write_buffer_manager_flush_policy
+    // casts this enum straight to an int, so c.h is only right if it matches. The count
+    // catches a policy added upstream that this crate does not name.
+    assert_value(&cpp, "kFlushOldest", WriteBufferFlushPolicy::Oldest as i64);
+    assert_value(
+        &cpp,
+        "kFlushLargest",
+        WriteBufferFlushPolicy::Largest as i64,
+    );
+    assert_value(
+        &cpp,
+        "kFlushLargestAcrossDBs",
+        WriteBufferFlushPolicy::LargestAcrossDbs as i64,
+    );
+    assert_eq!(
+        cpp.len(),
+        3,
+        "WriteBufferFlushPolicy gained a policy: {cpp:?}"
+    );
 }
 
 #[test]

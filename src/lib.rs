@@ -204,7 +204,7 @@ pub use crate::{
         WriteBatch, WriteBatchIterator, WriteBatchIteratorCf, WriteBatchWithTransaction,
     },
     write_batch_with_index::WriteBatchWithIndex,
-    write_buffer_manager::WriteBufferManager,
+    write_buffer_manager::{WriteBufferFlushPolicy, WriteBufferManager},
 };
 
 use rust_librocksdb_sys as ffi;
